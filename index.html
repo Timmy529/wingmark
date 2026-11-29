@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wingmark">
+<meta name="theme-color" content="#16111a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Wingmark butterflies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm field tool, same feel as Fieldmark, built for one thumb.
+   IDEA: a butterfly checklist card set, the Fieldmark app re-dyed in wing colours.
+   PICTURE: the working list itself; a states tile map and stat tiles fill in as you go.
+   COLOUR and TYPE: deep plum night ground, orchid-pink primary, lilac containers; Roboto.
+   LAYOUT: three bottom tabs (New List, Your Lists, Index), full-screen list while counting. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7fc,#16111a);--sf:light-dark(#f6e8f3,#211a25);--sf2:light-dark(#ecdbea,#2c2331);
+--ink:light-dark(#20192a,#efe2f1);--mute:light-dark(#67596d,#b7a8bc);--ol:light-dark(#7e7083,#958799);--olv:light-dark(#d6c6da,#43384a);
+--pri:light-dark(#9a3b8f,#f5a9e5);--onpri:light-dark(#ffffff,#4b0b47);--sec:light-dark(#efd9f6,#47354f);--onsec:light-dark(#2b1532,#f1dcf7);
+--warn:light-dark(#ffd9e3,#7a2846);--onwarn:light-dark(#3e0019,#ffd9e3);
+--h1:light-dark(#ecd2ef,#4a2f5c);--h2:light-dark(#dcaee3,#6b3f84);--h3:light-dark(#c584d0,#9152a8);--h4:light-dark(#a95cb4,#c672cc);--h5:light-dark(#8a3a96,#f3a7e4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.nonav{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body.hascta{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.scr{padding:calc(18px + env(safe-area-inset-top)) max(4.5vw,16px) 0;max-width:760px;margin:0 auto}
+h1{font:700 30px/1.15 Roboto,sans-serif;margin:16px 0 18px}
+.ph{display:flex;align-items:center;justify-content:space-between}
+.ph .icon{margin-right:-10px}
+.hint{color:var(--ink);opacity:.85;margin:0 0 20px}
+.icon{width:48px;height:48px;border-radius:24px;display:grid;place-items:center}
+.fl{position:relative;border:1px solid var(--ol);border-radius:6px;min-height:58px;display:flex;align-items:center;margin-bottom:22px;background:var(--bg)}
+.fl:focus-within{border:2px solid var(--pri);margin:-1px -1px 21px}
+.fl>label{position:absolute;top:-10px;left:12px;padding:0 5px;background:var(--bg);font-size:14px;color:var(--mute);line-height:18px}
+.fl:focus-within>label{color:var(--pri)}
+.fl>svg.i{margin-left:16px;color:var(--mute)}
+.fl input,.fl select,.fl textarea{flex:1;width:100%;border:0;background:transparent;outline:none;font-size:17px;padding:16px;min-height:56px;-webkit-appearance:none;appearance:none;border-radius:6px}
+.fl textarea{min-height:92px;resize:vertical}
+.fl input::-webkit-date-and-time-value{text-align:left}
+.fl .clr{width:44px;height:44px;margin-right:6px;display:grid;place-items:center;color:var(--mute);border-radius:22px}
+.g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}.g2 .fl input{padding-right:4px}.g2 .clr{margin-right:2px;width:40px}
+.gps{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 14px;border-radius:22px;background:var(--sf);color:var(--mute);margin:-6px 0 22px;font-size:16px}
+.gps.ok{color:var(--pri)}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--pri);border-right-color:transparent;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--sf);border-radius:16px;padding:16px 18px;margin-bottom:8px}
+.tog>svg.i{width:30px;height:30px;color:var(--pri)}
+.tog b{display:block;font-weight:500;font-size:17px}
+.tog span{font-size:15px;color:var(--mute)}
+.sw{width:56px;height:34px;border-radius:17px;border:2px solid var(--ol);position:relative;background:var(--sf2)}
+.sw::after{content:"";position:absolute;top:5px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--ol);transition:all .18s}
+.sw[aria-checked=true]{background:var(--pri);border-color:var(--pri)}
+.sw[aria-checked=true]::after{left:24px;top:3px;width:26px;height:26px;background:var(--onpri)}
+.cta{position:fixed;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--sf);padding:14px max(4.5vw,16px)}
+.big{display:block;width:100%;max-width:728px;margin:0 auto;height:58px;border-radius:29px;background:var(--pri);color:var(--onpri);font-weight:500;font-size:18px}
+.resume{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;background:var(--sec);color:var(--onsec);border-radius:16px;padding:14px 18px;margin:0 0 18px}
+.resume b{display:block;font-weight:500;font-size:17px}.resume span{font-size:14px;opacity:.85}
+.resume em{font-style:normal;font-weight:500;color:var(--pri)}
+nav.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--sf);padding:12px 0 calc(10px + env(safe-area-inset-bottom))}
+nav.nav[hidden]{display:none}
+nav.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--mute)}
+nav.nav .pill{width:64px;height:34px;border-radius:17px;display:grid;place-items:center}
+nav.nav button[aria-current=page]{color:var(--ink)}
+nav.nav button[aria-current=page] .pill{background:var(--sec);color:var(--onsec)}
+.srch{display:flex;align-items:center;gap:12px;height:56px;border:1px solid var(--ol);border-radius:28px;padding:0 18px;margin-bottom:14px}
+.srch:focus-within{border:2px solid var(--pri);padding:0 17px}
+.srch input{flex:1;border:0;background:transparent;outline:none;font-size:17px;-webkit-appearance:none;appearance:none}
+.chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin:0 calc(-1*max(4.5vw,16px));padding-inline:max(4.5vw,16px)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--ol);font-weight:500;font-size:15px;white-space:nowrap}
+.chip svg.i{width:20px;height:20px;color:var(--pri)}
+.chip[aria-pressed=true]{background:var(--sec);color:var(--onsec);border-color:var(--sec)}
+.fh{color:var(--pri);font:500 18px/1.2 Roboto,sans-serif;margin:24px 0 4px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 0;min-height:56px}
+.cn{font-size:19px;line-height:1.25}
+.sn{display:block;font-size:15px;color:var(--mute);margin-top:2px}
+.bd{display:inline-block;margin-left:8px;font-size:13px;font-weight:500;line-height:24px;padding:0 9px;border-radius:7px;vertical-align:3px}
+.bd.sp{background:var(--sec);color:var(--onsec)}.bd.un{background:var(--warn);color:var(--onwarn)}.bd.ox{border:1px solid var(--olv);color:var(--mute);line-height:22px}
+.cpill{min-width:34px;height:30px;border-radius:15px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;font-weight:500;font-size:15px;padding:0 10px}
+.fd{font-size:14px;color:var(--mute);white-space:nowrap}
+.intro{background:var(--sec);color:var(--onsec);border-radius:18px;padding:18px 20px;margin:12px 0 8px}
+.intro b{font-weight:500;font-size:19px}.intro p{margin:6px 0 0;font-size:16px}
+.bar2{position:sticky;top:0;z-index:6;background:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) max(3vw,8px) 8px}
+.bar2 .ttl b{display:block;font-weight:500;font-size:21px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar2 .ttl>span{font-size:16px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tm{display:inline-flex;align-items:center;gap:5px;color:var(--pri)}.tm svg.i{width:18px;height:18px}
+.txtbtn{color:var(--pri);font-weight:500;font-size:18px;padding:0 12px;height:48px}
+.pad{padding:8px max(4.5vw,16px) 0;max-width:760px;margin:0 auto}
+.list{padding:0 max(4.5vw,16px);max-width:760px;margin:0 auto}
+.or{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--olv)}
+.ctl{display:flex;align-items:center}
+.ctl button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-size:26px;color:var(--pri)}
+.ctl .cnt{font-size:20px;font-weight:500;color:var(--ink);min-width:40px;width:auto;padding:0 4px}
+.ctl .ph{color:var(--mute)}.ctl .ph.on{color:var(--onsec);background:var(--sec)}
+.ctl svg.i{width:22px;height:22px}
+.tabs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--olv);margin:0 calc(-1*max(4.5vw,16px)) 18px}
+.tabs3 button{height:52px;color:var(--pri);font-weight:500;font-size:17px;position:relative}
+.tabs3 button[aria-selected=true]{background:var(--sf)}
+.tabs3 button[aria-selected=true] span::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(60%,96px);height:4px;border-radius:3px 3px 0 0;background:var(--pri)}
+.cnt-line{color:var(--mute);margin:10px 0 0;font-size:16px}
+.mh{color:var(--pri);font-weight:500;font-size:18px;margin:22px 0 12px}
+.lc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;background:var(--sf);border-radius:18px;padding:16px 20px;margin-bottom:10px}
+.lc b{display:block;font-weight:500;font-size:19px}.lc span{display:block;font-size:15px;color:var(--mute)}
+.lnum{text-align:center}.lnum b{font-size:32px;line-height:1.05}.lnum span{color:var(--ink);font-size:15px}
+.lc .live{color:var(--pri)}
+.map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;margin:14px 0 16px}
+.tile{aspect-ratio:1;border-radius:7px;background:var(--sf2);font-weight:500;font-size:clamp(10px,3.1vw,14px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:var(--ink)}
+.tile small{font-size:.85em;font-weight:400}
+.l1{background:var(--h1)}.l2{background:var(--h2)}.l3{background:var(--h3)}.l4{background:var(--h4);color:light-dark(#fff,#24082a)}.l5{background:var(--h5);color:light-dark(#fff,#3a0a3a)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;margin-bottom:18px}
+.legend i{display:inline-block;width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:6px}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:12px 0;width:100%;text-align:left;border-bottom:1px solid var(--olv)}
+.strow b{font-weight:400;font-size:19px}.strow span{text-align:right;font-size:15px;color:var(--mute)}.strow span strong{display:block;color:var(--ink);font-weight:500;font-size:18px}
+.sth{display:flex;justify-content:space-between;align-items:baseline}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 8px}
+.tiles.t3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st{background:var(--sf);border-radius:18px;padding:16px 20px}
+.st b{display:block;font-size:clamp(28px,8vw,38px);font-weight:500;line-height:1.1}.st span{font-size:15px}
+.note{color:var(--mute);font-size:15px;margin:6px 0 8px}
+.brow{margin:14px 0}.brow b{font-weight:400;font-size:17px}
+.btrack{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;gap:12px;margin-top:6px}
+.bfill{height:12px;border-radius:6px;background:var(--pri)}
+.btrack span{font-weight:500;font-size:15px;white-space:nowrap}
+.empty{color:var(--mute);text-align:center;padding:36px 8px}
+.card{background:var(--sf);border-radius:18px;padding:16px 18px;margin:0 0 14px}
+.card h3{margin:0 0 4px;font-size:18px;font-weight:500}.card p{margin:4px 0;color:var(--mute);font-size:15px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ol);font-weight:500;font-size:15px;color:var(--pri)}
+.btn.fill{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.btn.tonal{background:var(--sec);color:var(--onsec);border-color:var(--sec)}
+.btn.bad{color:light-dark(#b3261e,#ffb4ab);border-color:currentColor}
+.meta{color:var(--mute);margin:0 0 4px;font-size:16px}
+.notes{background:var(--sf);border-radius:14px;padding:12px 16px;margin:12px 0;white-space:pre-wrap}
+#dlg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
+#dlg[hidden]{display:none}
+.sheet{background:var(--sf);width:100%;max-width:560px;border-radius:28px 28px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:22px;font-weight:500}.sheet .sub{color:var(--mute);margin:0 0 16px}
+.sheet .fl,.sheet .fl>label{background:var(--sf)}
+.sheet .acts{justify-content:flex-end}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-size:15px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+body.nonav #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}#toast,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav" id="nav"></nav>
+<div id="dlg" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const KEY='wingmark.v2',OLD='wingmark.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const P=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={add:P('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),list:P('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'),book:P('<path d="M3 5.5c3-1.2 6-1 9 1 3-2 6-2.2 9-1v13c-3-1.2-6-1-9 1-3-2-6-2.2-9-1z"/><path d="M12 6.5v13"/>'),
+back:P('<path d="M20 12H4M10 6l-6 6 6 6"/>'),timer:P('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 2M9 2.5h6"/>'),search:P('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>'),
+pin:P('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),map:P('<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
+x:P('<path d="M6 6l12 12M18 6L6 18"/>'),cam:P('<path d="M4 8h3.2L9 5.5h6L16.8 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.4"/>'),sort:P('<path d="M4 7h16M7 12h10M10 17h4"/>'),rev:P('<path d="M8 20V4M4.5 7.5L8 4l3.5 3.5M16 4v16M12.5 16.5L16 20l3.5-3.5"/>'),
+gear:P('<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7.6 7.6 0 0 1-2.1 1.2L14.7 21h-4l-.3-2.4a7.6 7.6 0 0 1-2.1-1.2l-1.9.7-2-3.4 1.6-1.2a7.7 7.7 0 0 1 0-2.4L4.4 9.9l2-3.4 1.9.7a7.6 7.6 0 0 1 2.1-1.2L10.7 3h4l.3 2.4a7.6 7.6 0 0 1 2.1 1.2l1.9-.7 2 3.4-1.6 1.2a7.7 7.7 0 0 1 0 2.4z"/>'),
+edit:P('<path d="M4 20h4L19 9l-4-4L4 16z"/>')};
+
+const FAMS=[['P','Swallowtails'],['W','Whites and Sulphurs'],['G','Gossamer-wings'],['R','Metalmarks'],['B','Brushfoots'],['S','Skippers']];
+const FAMN=Object.fromEntries(FAMS);
+const RAW=`P|M|Pipevine Swallowtail|Battus philenor
+P|E|Polydamas Swallowtail|Battus polydamas
+P|M|Zebra Swallowtail|Protographium marcellus
+P|M|Black Swallowtail|Papilio polyxenes
+P|M|Giant Swallowtail|Papilio cresphontes
+P|M|Eastern Tiger Swallowtail|Papilio glaucus
+P|M|Spicebush Swallowtail|Papilio troilus
+P|S|Palamedes Swallowtail|Papilio palamedes
+P|X|Swallowtail sp.|Papilio sp.|Unidentified swallowtail: Black, Tiger, Spicebush and others
+W|S|West Virginia White|Pieris virginiensis
+W|M|Cabbage White|Pieris rapae
+W|M|Checkered White|Pontia protodice
+W|S|Great Southern White|Ascia monuste
+W|S|Olympia Marble|Euchloe olympia
+W|M|Falcate Orangetip|Anthocharis midea
+W|M|Clouded Sulphur|Colias philodice
+W|M|Orange Sulphur|Colias eurytheme
+W|M|Southern Dogface|Zerene cesonia
+W|M|Cloudless Sulphur|Phoebis sennae
+W|S|Large Orange Sulphur|Phoebis agarithe
+W|E|Orange-barred Sulphur|Phoebis philea
+W|S|Barred Yellow|Eurema daira
+W|M|Little Yellow|Pyrisitia lisa
+W|S|Mexican Yellow|Eurema mexicana
+W|M|Sleepy Orange|Abaeis nicippe
+W|M|Dainty Sulphur|Nathalis iole
+W|X|Sulphur sp.|Colias/Phoebis sp.|Unidentified sulphur: Clouded, Orange, Cloudless and others
+G|M|Harvester|Feniseca tarquinius
+G|M|American Copper|Lycaena phlaeas
+G|S|Bronze Copper|Lycaena hyllus
+G|M|Great Purple Hairstreak|Atlides halesus
+G|M|Coral Hairstreak|Satyrium titus
+G|E|Edwards' Hairstreak|Satyrium edwardsii
+G|M|Banded Hairstreak|Satyrium calanus
+G|S|Hickory Hairstreak|Satyrium caryaevorus
+G|S|King's Hairstreak|Satyrium kingi
+G|M|Striped Hairstreak|Satyrium liparops
+G|M|Oak Hairstreak|Satyrium favonius
+G|S|Frosted Elfin|Callophrys irus
+G|S|Brown Elfin|Callophrys augustinus
+G|M|Henry's Elfin|Callophrys henrici
+G|M|Eastern Pine Elfin|Callophrys niphon
+G|M|Juniper Hairstreak|Callophrys gryneus
+G|S|Hessel's Hairstreak|Callophrys hesseli
+G|M|White M Hairstreak|Parrhasius m-album
+G|M|Gray Hairstreak|Strymon melinus
+G|M|Red-banded Hairstreak|Calycopis cecrops
+G|S|Cassius Blue|Leptotes cassius
+G|S|Ceraunus Blue|Hemiargus ceraunus
+G|M|Eastern Tailed-Blue|Cupido comyntas
+G|M|Spring Azure|Celastrina ladon
+G|M|Summer Azure|Celastrina neglecta
+G|S|Appalachian Azure|Celastrina neglectamajor
+G|S|Dusky Azure|Celastrina nigra
+G|E|Silvery Blue|Glaucopsyche lygdamus
+G|E|Karner Blue|Plebejus samuelis
+G|X|Hairstreak sp.|Satyrium sp.|Unidentified hairstreak: Banded, Striped, Hickory and others
+G|X|Azure sp.|Celastrina sp.|Unidentified azure: Spring, Summer, Dusky and others
+R|S|Northern Metalmark|Calephelis borealis
+R|S|Little Metalmark|Calephelis virginiensis
+R|E|Swamp Metalmark|Calephelis muticum
+B|M|American Snout|Libytheana carinenta
+B|M|Gulf Fritillary|Agraulis vanillae
+B|S|Zebra Heliconian|Heliconius charithonia
+B|M|Variegated Fritillary|Euptoieta claudia
+B|S|Diana Fritillary|Speyeria diana
+B|M|Great Spangled Fritillary|Speyeria cybele
+B|S|Aphrodite Fritillary|Speyeria aphrodite
+B|S|Regal Fritillary|Speyeria idalia
+B|E|Silver-bordered Fritillary|Boloria selene
+B|M|Meadow Fritillary|Boloria bellona
+B|S|Gorgone Checkerspot|Chlosyne gorgone
+B|M|Silvery Checkerspot|Chlosyne nycteis
+B|E|Harris's Checkerspot|Chlosyne harrisii
+B|S|Baltimore Checkerspot|Euphydryas phaeton
+B|M|Phaon Crescent|Phyciodes phaon
+B|S|Texan Crescent|Anthanassa texana
+B|M|Pearl Crescent|Phyciodes tharos
+B|E|Tawny Crescent|Phyciodes batesii
+B|M|Question Mark|Polygonia interrogationis
+B|M|Eastern Comma|Polygonia comma
+B|S|Gray Comma|Polygonia progne
+B|E|Compton Tortoiseshell|Nymphalis l-album
+B|M|Mourning Cloak|Nymphalis antiopa
+B|E|Milbert's Tortoiseshell|Aglais milberti
+B|M|American Lady|Vanessa virginiensis
+B|M|Painted Lady|Vanessa cardui
+B|M|Red Admiral|Vanessa atalanta
+B|M|Common Buckeye|Junonia coenia
+B|S|White Peacock|Anartia jatrophae
+B|M|Red-spotted Purple|Limenitis arthemis astyanax
+B|M|Viceroy|Limenitis archippus
+B|M|Hackberry Emperor|Asterocampa celtis
+B|M|Tawny Emperor|Asterocampa clyton
+B|M|Goatweed Leafwing|Anaea andria
+B|M|Southern Pearly-eye|Lethe portlandia
+B|M|Northern Pearly-eye|Lethe anthedon
+B|S|Creole Pearly-eye|Lethe creola
+B|E|Eyed Brown|Lethe eurydice
+B|M|Appalachian Brown|Lethe appalachia
+B|M|Gemmed Satyr|Cyllopsis gemma
+B|M|Carolina Satyr|Hermeuptychia sosybius
+B|S|Georgia Satyr|Neonympha areolatus
+B|M|Little Wood-Satyr|Megisto cymela
+B|M|Common Wood-Nymph|Cercyonis pegala
+B|M|Monarch|Danaus plexippus
+B|S|Queen|Danaus gilippus
+B|X|Fritillary sp.|Speyeria sp.|Unidentified greater fritillary: Great Spangled, Aphrodite, Diana and others
+B|X|Crescent sp.|Phyciodes sp.|Unidentified crescent: Pearl, Phaon and others
+B|X|Comma sp.|Polygonia sp.|Unidentified anglewing: Question Mark, Eastern Comma and others
+B|X|Lady sp.|Vanessa sp.|Unidentified lady: American Lady, Painted Lady
+B|X|Emperor sp.|Asterocampa sp.|Unidentified emperor: Hackberry, Tawny
+B|X|Pearly-eye sp.|Lethe sp.|Unidentified pearly-eye or brown
+B|X|Satyr sp.|Satyrinae sp.|Unidentified satyr or wood-nymph
+S|M|Silver-spotted Skipper|Epargyreus clarus
+S|M|Long-tailed Skipper|Urbanus proteus
+S|S|Golden Banded-Skipper|Autochton cellus
+S|M|Hoary Edge|Achalarus lyciades
+S|M|Southern Cloudywing|Cecropterus bathyllus
+S|M|Northern Cloudywing|Cecropterus pylades
+S|S|Confused Cloudywing|Cecropterus confusis
+S|S|Dreamy Duskywing|Erynnis icelus
+S|S|Sleepy Duskywing|Erynnis brizo
+S|M|Juvenal's Duskywing|Erynnis juvenalis
+S|M|Horace's Duskywing|Erynnis horatius
+S|S|Mottled Duskywing|Erynnis martialis
+S|S|Zarucco Duskywing|Erynnis zarucco
+S|M|Wild Indigo Duskywing|Erynnis baptisiae
+S|M|Common Checkered-Skipper|Burnsius communis
+S|M|Common Sootywing|Pholisora catullus
+S|M|Hayhurst's Scallopwing|Staphylus hayhurstii
+S|M|Swarthy Skipper|Nastra lherminier
+S|M|Clouded Skipper|Lerema accius
+S|M|Least Skipper|Ancyloxypha numitor
+S|E|European Skipper|Thymelicus lineola
+S|M|Fiery Skipper|Hylephila phyleus
+S|S|Leonard's Skipper|Hesperia leonardus
+S|S|Cobweb Skipper|Hesperia metea
+S|M|Sachem|Atalopedes campestris
+S|S|Peck's Skipper|Polites peckius
+S|M|Tawny-edged Skipper|Polites themistocles
+S|M|Crossline Skipper|Polites origenes
+S|S|Whirlabout|Polites vibex
+S|S|Southern Broken-Dash|Wallengrenia otho
+S|M|Northern Broken-Dash|Wallengrenia egeremet
+S|M|Little Glassywing|Pompeius verna
+S|M|Delaware Skipper|Anatrytone logan
+S|M|Zabulon Skipper|Lon zabulon
+S|S|Hobomok Skipper|Lon hobomok
+S|S|Broad-winged Skipper|Poanes viator
+S|S|Dion Skipper|Euphyes dion
+S|M|Dun Skipper|Euphyes vestris
+S|S|Dusted Skipper|Atrytonopsis hianna
+S|S|Pepper and Salt Skipper|Amblyscirtes hegon
+S|S|Lace-winged Roadside-Skipper|Amblyscirtes aesculapius
+S|S|Common Roadside-Skipper|Amblyscirtes vialis
+S|S|Twin-spot Skipper|Oligoria maculata
+S|S|Brazilian Skipper|Calpodes ethlius
+S|M|Eufala Skipper|Lerodea eufala
+S|M|Ocola Skipper|Panoquina ocola
+S|S|Salt Marsh Skipper|Panoquina panoquin
+S|X|Cloudywing sp.|Cecropterus sp.|Unidentified cloudywing: Southern, Northern, Confused
+S|X|Duskywing sp.|Erynnis sp.|Unidentified duskywing: Juvenal's, Horace's, Wild Indigo and others
+S|X|Grass-skipper sp.|Hesperiinae sp.|Unidentified grass-skipper
+S|X|Butterfly sp.|Papilionoidea sp.|Unidentified butterfly`;
+function code4(c){const w=String(c).replace(/['.]/g,'').split(/[\s-]+/).filter(Boolean);let s;
+ if(w.length===1)s=w[0].slice(0,4);else if(w.length===2)s=w[0].slice(0,2)+w[1].slice(0,2);else if(w.length===3)s=w[0][0]+w[1][0]+w[2].slice(0,2);else s=w.slice(0,4).map(x=>x[0]).join('');return s.toUpperCase()}
+const SP=RAW.split('\n').map(l=>{const[f,r,c,s,d]=l.split('|');return{id:slug(c),f,r,c,s,d:d||'',sp:r==='X',code:r==='X'?'':code4(c)}});
+const STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+const TILES='AK 0 0,ME 10 0,WI 5 1,VT 9 1,NH 10 1,WA 0 2,ID 1 2,MT 2 2,ND 3 2,MN 4 2,IL 5 2,MI 6 2,NY 8 2,MA 9 2,OR 0 3,NV 1 3,WY 2 3,SD 3 3,IA 4 3,IN 5 3,OH 6 3,PA 7 3,NJ 8 3,CT 9 3,RI 10 3,CA 0 4,UT 1 4,CO 2 4,NE 3 4,MO 4 4,KY 5 4,WV 6 4,VA 7 4,MD 8 4,DE 9 4,AZ 1 5,NM 2 5,KS 3 5,AR 4 5,TN 5 5,NC 6 5,SC 7 5,DC 8 5,OK 3 6,LA 4 6,MS 5 6,AL 6 6,GA 7 6,HI 0 7,TX 3 7,FL 8 7'.split(',').map(t=>t.split(' '));
+
+let mem=null;
+const blank=()=>({v:2,lists:[],active:null,defState:'TN',custom:[]});
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!d||!Array.isArray(d.lists)){d=blank();try{const o=JSON.parse(localStorage.getItem(OLD)||'null');if(o&&Array.isArray(o.outings)){
+  d.lists=o.outings.map(x=>({id:String(x.id),date:x.date,time:x.start||'',place:x.place||'',state:'',county:'',notes:x.notes||'',lat:x.lat??null,lon:x.lon??null,timer:false,durMs:0,segTs:null,done:true,obs:Object.fromEntries(Object.entries(x.obs||{}).filter(([k,n])=>n>0).map(([k,n])=>[k,{n,ph:false}]))}));
+  d.custom=(o.custom||[]).map(s=>({id:s.id,c:s.c,s:s.s||'',f:s.f||'B',r:'M',d:'',sp:false,code:code4(s.c)}))}}catch(e){}}
+ return Object.assign(blank(),d)}
+let S=load();
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let ALL=null;const allSp=()=>ALL||(ALL=FAMS.flatMap(([f])=>SP.filter(s=>s.f===f&&!s.sp).concat(S.custom.filter(s=>s.f===f),SP.filter(s=>s.f===f&&s.sp))));
+const byId=id=>allSp().find(s=>s.id===id);
+const isSp=id=>{const s=byId(id);return !s||s.sp};
+
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtDate=s=>{if(!s)return'';const d=new Date(s+'T12:00');return isNaN(d)?s:d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const fmtTime=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return((h%12)||12)+':'+pad(m)+' '+(h<12?'AM':'PM')};
+const monthOf=s=>{const d=new Date((s||today()).slice(0,7)+'-01T12:00');return isNaN(d)?'Undated':d.toLocaleDateString(undefined,{month:'long',year:'numeric'})};
+const where=L=>[L.county?(/county|parish/i.test(L.county)?L.county:L.county+(L.state==='LA'?' Parish':' County')):'',STATES[L.state]||''].filter(Boolean).join(', ');
+const title=L=>L.place||where(L)||'Unnamed list';
+const nSp=L=>Object.entries(L.obs).filter(([id,o])=>o.n>0&&!isSp(id)).length;
+const nInd=L=>Object.values(L.obs).reduce((a,o)=>a+(o.n||0),0);
+const durMs=L=>(L.durMs||0)+(L.segTs?Date.now()-L.segTs:0);
+function clock(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+pad(m)+':'+pad(s%60):m+':'+pad(s%60)}
+const act=()=>S.lists.find(L=>L.id===S.active&&!L.done)||null;
+function lifeMap(lists=S.lists){const m={};const srt=[...lists].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ for(const L of srt)for(const[id,o]of Object.entries(L.obs))if(o.n>0&&!isSp(id)){const x=m[id]||(m[id]={first:L.date,last:L.date,lists:0,total:0,ph:false});x.last=L.date;x.lists++;x.total+=o.n;x.ph=x.ph||!!o.ph}return m}
+
+const freshDraft=()=>({date:today(),time:nowTime(),place:'',state:S.defState||'',county:'',notes:'',timer:true,lat:null,lon:null,gps:'idle'});
+const ui={scr:act()?'run':'new',listId:null,q:'',scope:'reg',iq:'',iscope:'all',cq:'',sort:0,rev:false,sub:'checklists',year:'all',draft:freshDraft()};
+const toastEl=$('#toast');let tt;
+function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2000)}
+const chip=(k,v,label,cur,icon='')=>`<button class="chip" data-chip="${k}" data-v="${v}" aria-pressed="${cur===v}">${icon}${label}</button>`;
+const stOpts=sel=>`<option value="">Not set</option>`+Object.entries(STATES).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v}</option>`).join('');
+const badge=s=>s.sp?'<span class="bd sp">sp.</span>':s.r==='S'?'<span class="bd un">Uncommon</span>':s.r==='E'?'<span class="bd ox">Out of region</span>':'';
+const sub2=s=>s.sp?esc(s.d):`<i>${esc(s.s)}</i>`;
+const matchSp=(s,q)=>(s.c+' '+s.s+' '+s.code+' '+s.d).toLowerCase().includes(q);
+function famGroups(pool,fn){return FAMS.map(([f,n])=>{const it=pool.filter(s=>s.f===f);return it.length?`<h3 class="fh">${n}</h3>`+it.map(fn).join(''):''}).join('')}
+
+/* ---------- New List ---------- */
+function gpsHtml(){const g=ui.draft.gps;return g==='finding'?'<span class="spin"></span>Finding you…':g==='ok'?I.pin+'Location saved':g==='fail'?I.pin+'Location unavailable · retry':I.pin+'Use my location'}
+function scrNew(){const d=ui.draft,L=act();
+ return `<section class="scr"><h1>New List</h1>
+${L?`<button class="resume" data-act="resume"><span><b>${esc(title(L))}</b><span>In progress · ${nSp(L)} species${L.timer?' · '+clock(durMs(L)):''}</span></span><em>Resume</em></button>`:''}
+<p class="hint">Every field is optional — fill in what you know.</p>
+<div class="g2"><div class="fl"><label for="nDate">Date</label><input id="nDate" type="date" value="${esc(d.date)}"><button class="clr" data-act="clr" data-f="date" aria-label="Clear date">${I.x}</button></div>
+<div class="fl"><label for="nTime">Start time</label><input id="nTime" type="time" value="${esc(d.time)}"><button class="clr" data-act="clr" data-f="time" aria-label="Clear time">${I.x}</button></div></div>
+<button class="gps${d.gps==='ok'?' ok':''}" id="gps" data-act="gps">${gpsHtml()}</button>
+<div class="fl">${I.pin}<input id="nPlace" placeholder="Location name" value="${esc(d.place)}" autocomplete="off" aria-label="Location name"></div>
+<div class="fl"><label for="nState">State / province</label>${I.map}<select id="nState">${stOpts(d.state)}</select></div>
+<div class="fl"><input id="nCounty" placeholder="County" value="${esc(d.county)}" autocomplete="off" aria-label="County"></div>
+<div class="fl"><textarea id="nNotes" placeholder="Notes (weather, habitat, nectar plants…)" aria-label="Notes">${esc(d.notes)}</textarea></div>
+<div class="tog">${I.timer}<div><b>Live timer</b><span>Tracks how long you're out. Tap Finish when you're done.</span></div><button class="sw" role="switch" aria-checked="${d.timer}" aria-label="Live timer" data-act="tog"></button></div>
+</section><div class="cta"><button class="big" data-act="start">Start list &amp; add butterflies</button></div>`}
+function locate(target){const d=target||ui.draft;const upd=()=>{const g=$('#gps');if(g){g.innerHTML=gpsHtml();g.classList.toggle('ok',d.gps==='ok')}const o=$('#gpsOut');if(o)o.textContent=d.gps==='ok'?'Saved: '+d.lat+', '+d.lon:d.gps==='finding'?'Finding you…':d.gps==='fail'?'Location unavailable here':''};
+ if(!navigator.geolocation){d.gps='fail';upd();return}d.gps='finding';upd();
+ try{navigator.geolocation.getCurrentPosition(p=>{d.lat=+p.coords.latitude.toFixed(5);d.lon=+p.coords.longitude.toFixed(5);d.gps='ok';upd()},()=>{d.gps='fail';upd()},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}catch(e){d.gps='fail';upd()}}
+function startList(){const d=ui.draft;const prev=act();if(prev)finish(prev,true);
+ const L={id:Date.now().toString(36),date:d.date,time:d.time,place:d.place.trim(),state:d.state,county:d.county.trim(),notes:d.notes,lat:d.lat,lon:d.lon,timer:d.timer,durMs:0,segTs:d.timer?Date.now():null,done:false,obs:{}};
+ S.lists.unshift(L);S.active=L.id;if(d.state)S.defState=d.state;save();ui.draft=freshDraft();ui.q='';ui.scope='reg';go('run')}
+function finish(L,quiet){if(L.segTs){L.durMs=(L.durMs||0)+Date.now()-L.segTs;L.segTs=null}L.done=true;if(S.active===L.id)S.active=null;save();if(!quiet)toast('List saved · '+nSp(L)+' species')}
+
+/* ---------- Active list ---------- */
+function scrRun(){const L=act();
+ return `<header class="bar2"><button class="icon" data-act="back" aria-label="Back">${I.back}</button><div class="ttl"><b>${esc(title(L))}</b><span>${L.timer?`<span class="tm">${I.timer}<span id="elapsed">${clock(durMs(L))}</span></span> · `:''}<span id="rcount">${nSp(L)} species</span></span></div><button class="txtbtn" data-act="finish">Finish</button></header>
+<div class="pad"><label class="srch">${I.search}<input id="aq" type="search" placeholder="Find a butterfly (name or code)" value="${esc(ui.q)}" autocomplete="off" autocapitalize="off"></label>
+<div class="chips">${chip('scope','reg','Mid-South',ui.scope)}${chip('scope','all','All butterflies',ui.scope)}</div></div><div class="list" id="ares">${runRes()}</div>`}
+function obsRow(s,L){const o=L.obs[s.id];return `<div class="or"><div><span class="cn">${esc(s.c)}</span>${s.sp?'<span class="bd sp">sp.</span>':''}<span class="sn">${s.sp?'Unidentified':`<i>${esc(s.s)}</i>`}</span></div><div class="ctl"><button class="ph${o.ph?' on':''}" data-act="photo" data-id="${s.id}" aria-pressed="${!!o.ph}" aria-label="Photographed ${esc(s.c)}">${I.cam}</button><button data-act="dec" data-id="${s.id}" aria-label="Remove one ${esc(s.c)}">−</button><button class="cnt" data-act="setn" data-id="${s.id}" aria-label="Set count for ${esc(s.c)}">${o.n}</button><button data-act="add" data-id="${s.id}" aria-label="Add one ${esc(s.c)}">+</button></div></div>`}
+function idxRow(s,L){const n=L&&L.obs[s.id]?L.obs[s.id].n:0;return `<button class="sr" data-act="add" data-id="${s.id}"><span><span class="cn">${esc(s.c)}</span>${badge(s)}<span class="sn">${sub2(s)}</span></span>${n?`<span class="cpill">${n}</span>`:''}</button>`}
+function runRes(){const L=act();if(!L)return'';const q=ui.q.trim().toLowerCase();let h='';
+ const pool=allSp().filter(s=>ui.scope==='all'||s.r!=='E');
+ if(q){const hits=pool.filter(s=>matchSp(s,q)).sort((a,b)=>(b.code.toLowerCase()===q)-(a.code.toLowerCase()===q));return hits.length?hits.map(s=>idxRow(s,L)).join(''):`<p class="empty">No butterflies match “${esc(ui.q)}”. Try All butterflies, or add it under Settings.</p>`}
+ const added=allSp().filter(s=>L.obs[s.id]&&L.obs[s.id].n>0);
+ h+=added.length?`<h3 class="fh">On this list</h3>`+added.map(s=>obsRow(s,L)).join(''):`<div class="intro"><b>Add your first butterfly</b><p>Search above, or scroll the index below. Try a name (“monarch”), a 4-letter code (“ETSW”), a scientific name (“Papilio”), or an unidentified group (“duskywing sp.”).</p></div>`;
+ return h+famGroups(pool,s=>idxRow(s,L))}
+function refreshRun(keepId){const r=$('#ares');if(!r)return;let before=null;if(keepId){const el=r.querySelector(`.sr[data-id="${keepId}"]`);if(el)before=el.getBoundingClientRect().top}
+ r.innerHTML=runRes();const c=$('#rcount');if(c)c.textContent=nSp(act())+' species';
+ if(before!=null){const el=r.querySelector(`.sr[data-id="${keepId}"]`);if(el)scrollBy(0,el.getBoundingClientRect().top-before)}}
+function setN(id,n,keep){const L=act();if(!L)return;const o=L.obs[id]||{n:0,ph:false};o.n=Math.max(0,n);if(o.n>0)L.obs[id]=o;else delete L.obs[id];save();refreshRun(keep)}
+
+/* ---------- Your Lists ---------- */
+const SORTS=[['Date (newest first)',(a,b)=>(b.date+b.time).localeCompare(a.date+a.time)],['Species (most first)',(a,b)=>nSp(b)-nSp(a)],['Place (A–Z)',(a,b)=>title(a).localeCompare(title(b))]];
+function scrLists(){return `<section class="scr"><div class="ph"><h1>Your Lists</h1><button class="icon" data-act="settings" aria-label="Settings">${I.gear}</button></div>
+<div class="tabs3" role="tablist">${[['checklists','Checklists'],['states','States'],['stats','Stats']].map(([k,l])=>`<button role="tab" aria-selected="${ui.sub===k}" data-sub="${k}"><span>${l}</span></button>`).join('')}</div>
+${ui.sub==='states'?subStates():ui.sub==='stats'?subStats():subChecklists()}</section>`}
+function subChecklists(){return `<label class="srch">${I.search}<input id="cq" type="search" placeholder="Search species, place, date, or time" value="${esc(ui.cq)}" autocomplete="off"></label>
+<div class="chips"><button class="chip" data-act="sort">${I.sort}Sort: ${SORTS[ui.sort][0]}</button><button class="chip" data-act="rev" aria-pressed="${ui.rev}">${I.rev}Reverse</button></div><div id="cres">${clRes()}</div>`}
+function lcard(L){const w=where(L);return `<button class="lc" data-act="openList" data-id="${L.id}"><span><b>${esc(title(L))}</b>${w&&w!==title(L)?`<span>${esc(w)}</span>`:''}<span>${esc(fmtDate(L.date)||'No date')}${L.time?' · '+fmtTime(L.time):''}${!L.done?' · <span class="live">In progress</span>':''}</span></span><span class="lnum"><b>${nSp(L)}</b><span>species</span></span></button>`}
+function clRes(){const q=ui.cq.trim().toLowerCase();let ls=S.lists.filter(L=>!q||q.split(/\s+/).every(t=>[title(L),where(L),fmtDate(L.date),L.date,fmtTime(L.time),L.notes,...Object.keys(L.obs).map(id=>{const s=byId(id);return s?s.c+' '+s.s+' '+s.code:id})].join(' ').toLowerCase().includes(t)));
+ ls.sort(SORTS[ui.sort][1]);if(ui.rev)ls.reverse();
+ let h=`<p class="cnt-line">${ls.length} list${ls.length===1?'':'s'}</p>`;
+ if(!S.lists.length)return h+`<p class="empty">No lists yet. Start one from New List.</p>`;
+ if(ui.sort===0){let m='';for(const L of ls){const mo=monthOf(L.date);if(mo!==m){m=mo;h+=`<h3 class="mh">${esc(mo)}</h3>`}h+=lcard(L)}}else h+='<div style="height:14px"></div>'+ls.map(lcard).join('');
+ return h}
+function stateData(){const per={};for(const L of S.lists){if(!L.state)continue;const p=per[L.state]||(per[L.state]={sp:new Set(),lists:0});p.lists++;for(const[id,o]of Object.entries(L.obs))if(o.n>0&&!isSp(id))p.sp.add(id)}return per}
+function subStates(){const per=stateData();const m=Math.max(0,...Object.values(per).map(p=>p.sp.size));const lv=n=>!n||!m?0:Math.max(1,Math.ceil(n/m*5));
+ const bins=[1,2,3,4,5].map(k=>{const lo=Math.floor((k-1)*m/5)+1,hi=Math.floor(k*m/5);return hi>=lo?`<span><i class="l${k}"></i>${lo===hi?lo:lo+'–'+hi}</span>`:''}).join('');
+ const rows=Object.entries(per).sort((a,b)=>b[1].sp.size-a[1].sp.size);
+ return `<p style="font-size:18px;margin:4px 0 0">Species found in each state</p>
+<div class="map">${TILES.map(([c,x,y])=>{const n=per[c]?per[c].sp.size:0;return `<button class="tile l${lv(n)}" style="grid-column:${+x+1};grid-row:${+y+1}" data-act="stateGo" data-st="${c}" aria-label="${STATES[c]}: ${n} species">${c}${n?`<small>${n}</small>`:''}</button>`}).join('')}</div>
+<div class="legend"><span><i style="background:var(--sf2)"></i>none</span>${bins}<span>species</span></div>
+<div class="sth"><h3 class="fh" style="margin-top:6px">States &amp; provinces</h3><span style="font-size:17px">${rows.length} visited</span></div>
+${rows.length?rows.map(([c,p])=>`<button class="strow" data-act="stateGo" data-st="${c}"><b>${STATES[c]}</b><span><strong>${p.sp.size} species</strong>${p.lists} list${p.lists>1?'s':''}</span></button>`).join(''):'<p class="empty">Set a state on your lists to fill in the map.</p>'}`}
+function subStats(){const yrs=[...new Set(S.lists.map(L=>(L.date||'').slice(0,4)).filter(Boolean))].sort().reverse();if(ui.year!=='all'&&!yrs.includes(ui.year))ui.year='all';
+ const ls=S.lists.filter(L=>ui.year==='all'||(L.date||'').startsWith(ui.year));const life=lifeMap(ls);const ids=Object.keys(life);
+ const mins=Math.round(ls.reduce((a,L)=>a+durMs(L),0)/60000);const ph=ids.filter(id=>life[id].ph).length;
+ const top=ids.sort((a,b)=>life[b].lists-life[a].lists||life[b].total-life[a].total).slice(0,8);const mx=top.length?life[top[0]].lists:1;
+ return `<div class="chips">${chip('year','all','All time',ui.year)}${yrs.map(y=>chip('year',y,y,ui.year)).join('')}</div>
+<div class="tiles"><div class="st"><b>${ids.length}</b><span>species</span></div><div class="st"><b>${ls.length}</b><span>list${ls.length===1?'':'s'}</span></div>
+<div class="st"><b>${ls.reduce((a,L)=>a+nInd(L),0)}</b><span>butterflies counted</span></div><div class="st"><b>${mins>=120?(mins/60).toFixed(1)+' h':mins+' min'}</b><span>in the field</span></div></div>
+<h3 class="fh">Seen vs. photographed</h3><div class="tiles"><div class="st"><b>${ph}</b><span>photographed</span></div><div class="st"><b>${ids.length-ph}</b><span>seen only</span></div></div>
+<p class="note">${ph} of ${ids.length} species have a photo. Tap the camera on a list entry when you get a shot.</p>
+<h3 class="fh">Most often recorded</h3><p class="note" style="margin-top:2px">Species on the most lists</p>
+${top.length?top.map(id=>{const s=byId(id),x=life[id];return `<div class="brow"><b>${esc(s?s.c:id)}</b><div class="btrack"><div class="bfill" style="width:${Math.max(4,x.lists/mx*100)}%"></div><span>${x.lists} list${x.lists>1?'s':''}</span></div></div>`}).join(''):'<p class="empty">Nothing recorded yet.</p>'}`}
+
+/* ---------- List detail ---------- */
+function scrDetail(){const L=S.lists.find(x=>x.id===ui.listId);if(!L){ui.scr='lists';return scrLists()}
+ const rows=allSp().filter(s=>L.obs[s.id]&&L.obs[s.id].n>0);const w=where(L),d=durMs(L);
+ return `<header class="bar2"><button class="icon" data-act="toLists" aria-label="Back">${I.back}</button><div class="ttl"><b>${esc(title(L))}</b><span>${nSp(L)} species · ${nInd(L)} counted</span></div><button class="txtbtn" data-act="editList">Edit</button></header>
+<div class="pad"><p class="meta">${esc(fmtDate(L.date)||'No date')}${L.time?' · '+fmtTime(L.time):''}${d>=60000?' · '+Math.round(d/60000)+' min':''}</p>${w&&w!==title(L)?`<p class="meta">${esc(w)}</p>`:''}${L.lat!=null?`<p class="meta">${L.lat}, ${L.lon}</p>`:''}
+${L.notes?`<div class="notes">${esc(L.notes)}</div>`:''}
+<div class="acts" style="margin:14px 0 6px"><button class="btn fill" data-act="reopen">Add butterflies</button><button class="btn" data-act="copyList">Copy list</button><button class="btn bad" data-act="delList">Delete</button></div></div>
+<div class="list">${rows.length?rows.map(s=>{const o=L.obs[s.id];return `<div class="or"><div><span class="cn">${esc(s.c)}</span>${s.sp?'<span class="bd sp">sp.</span>':''}<span class="sn">${sub2(s)}</span></div><div class="ctl">${o.ph?`<span class="ph on" style="width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--sec);color:var(--onsec)" title="Photographed">${I.cam}</span>`:''}<span class="cnt" style="font-size:20px;font-weight:500;min-width:40px;text-align:center">${o.n}</span></div></div>`}).join(''):'<p class="empty">No butterflies on this list yet.</p>'}</div>`}
+function editList(L){const t={lat:L.lat,lon:L.lon,gps:L.lat!=null?'ok':'idle'};
+ sheet('Edit list','',`<div class="fl"><label for="eP">Location name</label><input id="eP" value="${esc(L.place)}"></div>
+<div class="g2"><div class="fl"><label for="eD">Date</label><input id="eD" type="date" value="${esc(L.date)}"></div><div class="fl"><label for="eT">Start time</label><input id="eT" type="time" value="${esc(L.time)}"></div></div>
+<div class="fl"><label for="eS">State / province</label><select id="eS">${stOpts(L.state)}</select></div>
+<div class="fl"><label for="eC">County</label><input id="eC" value="${esc(L.county)}"></div>
+<div class="fl"><label for="eN">Notes</label><textarea id="eN">${esc(L.notes)}</textarea></div>
+<div class="acts" style="justify-content:flex-start;margin:-6px 0 0"><button class="btn tonal" data-sgps>Save my location</button></div><p class="sub" id="gpsOut" style="margin-top:8px">${L.lat!=null?'Saved: '+L.lat+', '+L.lon:''}</p>`,
+ 'Save',()=>{L.place=$('#eP').value.trim();L.date=$('#eD').value;L.time=$('#eT').value;L.state=$('#eS').value;L.county=$('#eC').value.trim();L.notes=$('#eN').value;if(t.gps==='ok'){L.lat=t.lat;L.lon=t.lon}save();render()},false,t)}
+
+/* ---------- Index ---------- */
+function scrIndex(){return `<section class="scr"><h1>Butterfly Index</h1><label class="srch">${I.search}<input id="iq" type="search" placeholder="Search common or scientific name" value="${esc(ui.iq)}" autocomplete="off" autocapitalize="off"></label>
+<div class="chips">${chip('iscope','all','All butterflies',ui.iscope)}${chip('iscope','reg','Mid-South',ui.iscope)}${chip('iscope','tgt','Targets',ui.iscope)}${chip('iscope','life','My life list',ui.iscope)}</div><div id="ires">${idxRes()}</div></section>`}
+function idxRes(){const q=ui.iq.trim().toLowerCase(),life=lifeMap(),sc=ui.iscope;let pool=allSp();
+ if(sc==='reg')pool=pool.filter(s=>s.r!=='E');else if(sc==='tgt')pool=pool.filter(s=>!s.sp&&s.r!=='E'&&!life[s.id]);else if(sc==='life')pool=pool.filter(s=>life[s.id]);
+ if(q)pool=pool.filter(s=>matchSp(s,q));const n=pool.filter(s=>!s.sp).length;
+ const line=sc==='tgt'?`${n} targets: Mid-South butterflies you haven't recorded`:sc==='life'?`${n} species on your life list`:`${n} species, taxonomic order${sc==='reg'?' · Mid-South (approximate)':''}`;
+ const row=s=>`<button class="sr" data-act="spInfo" data-id="${s.id}"><span><span class="cn">${esc(s.c)}</span>${badge(s)}<span class="sn">${sub2(s)}</span></span>${life[s.id]&&sc==='life'?`<span class="fd">${esc(fmtDate(life[s.id].first).replace(/^\w+, /,''))}</span>`:''}</button>`;
+ return `<p class="cnt-line">${line}</p>`+(pool.length?famGroups(pool,row):`<p class="empty">${sc==='life'?'Your life list fills in as you record butterflies.':'Nothing matches.'}</p>`)}
+function spInfo(id){const s=byId(id);if(!s)return;const x=lifeMap()[id],L=act();
+ sheet(s.c,s.sp?s.d:s.s,`<dl class="kv">${s.code?`<dt>Code</dt><dd>${s.code}</dd>`:''}<dt>Family</dt><dd>${FAMN[s.f]}</dd><dt>Status</dt><dd>${s.sp?'Unidentified group; not counted as a species':s.r==='S'?'Uncommon or local in the Mid-South':s.r==='E'?'Outside the Mid-South list':'Regular in the Mid-South'}</dd>
+${x?`<dt>Lists</dt><dd>${x.lists}</dd><dt>Counted</dt><dd>${x.total}</dd><dt>First seen</dt><dd>${esc(fmtDate(x.first))}</dd><dt>Last seen</dt><dd>${esc(fmtDate(x.last))}</dd><dt>Photo</dt><dd>${x.ph?'Yes':'Not yet'}</dd>`:'<dt>Your records</dt><dd>Not recorded yet</dd>'}</dl>`,
+ L?'Add to current list':'Close',()=>{if(L){const o=L.obs[id]||{n:0,ph:false};o.n++;L.obs[id]=o;save();toast(s.c+' added to '+title(L))}})}
+
+/* ---------- Settings ---------- */
+function scrSettings(){return `<header class="bar2"><button class="icon" data-act="toLists" aria-label="Back">${I.back}</button><div class="ttl"><b>Settings</b></div><span></span></header><div class="pad">
+<div class="card"><h3>Default state</h3><p>Pre-filled on new lists.</p><div class="fl" style="margin:14px 0 4px"><label for="defState">State / province</label><select id="defState">${stOpts(S.defState)}</select></div></div>
+<div class="card"><h3>Export</h3><p>CSV has one row per butterfly per list: date, time, minutes, place, county, state, coordinates, names, code, count, photo.</p><div class="acts"><button class="btn" data-act="csv">Save CSV</button><button class="btn" data-act="copyCsv">Copy CSV</button><button class="btn" data-act="json">Save backup</button><button class="btn" data-act="copyJson">Copy backup</button></div></div>
+<div class="card"><h3>Import backup</h3><p>Choose a Wingmark backup file. It replaces the lists on this device.</p><div class="fl" style="margin:14px 0 0"><input type="file" id="imp" accept=".json,application/json" aria-label="Backup file"></div></div>
+<div class="card"><h3>Add a butterfly</h3><p>For anything missing from the index.</p>
+<div class="fl" style="margin-top:16px"><label for="ac">Common name</label><input id="ac" autocomplete="off"></div><div class="fl"><label for="as">Scientific name</label><input id="as" autocomplete="off"></div>
+<div class="fl"><label for="af">Family</label><select id="af">${FAMS.map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+<div class="acts" style="margin-top:0"><button class="btn fill" data-act="addSp">Add to index</button></div>
+${S.custom.length?`<p style="margin-top:14px">Added: ${S.custom.map(s=>`${esc(s.c)} <button class="btn" style="height:36px;padding:0 12px" data-act="rmSp" data-id="${s.id}" aria-label="Remove ${esc(s.c)}">Remove</button>`).join(' ')}</p>`:''}</div>
+<div class="card"><h3>Put it on your home screen</h3><p>Open the hosted page in Safari, tap Share, then Add to Home Screen. It runs full screen and offline. Lists stay on this phone, so save a backup now and then.</p></div>
+<div class="card"><h3>About the lists</h3><p>${SP.filter(s=>!s.sp).length} eastern US butterflies. “Mid-South” covers TN, MS, AR, AL, KY, MO and LA; the regular and uncommon tags are approximate, not an official state checklist.</p></div>
+<div class="card"><h3>Erase everything</h3><p>Deletes every list and added butterfly on this device.</p><div class="acts"><button class="btn bad" data-act="wipe">Erase all data</button></div></div></div>`}
+function csv(){const c=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[['date','start_time','minutes','location','county','state','latitude','longitude','common_name','scientific_name','code','count','photographed','notes']];
+ for(const L of S.lists)for(const[id,o]of Object.entries(L.obs))if(o.n>0){const s=byId(id)||{c:id,s:'',code:''};rows.push([L.date,L.time,Math.round(durMs(L)/60000)||'',L.place,L.county,L.state,L.lat,L.lon,s.c,s.s,s.code,o.n,o.ph?'yes':'',L.notes])}
+ return rows.map(r=>r.map(c).join(',')).join('\n')}
+const backup=()=>JSON.stringify({app:'wingmark',v:2,exported:new Date().toISOString(),lists:S.lists,custom:S.custom,defState:S.defState},null,1);
+async function giveFile(name,text,type){const file=new File([text],name,{type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('If nothing saved, use Copy instead')}catch(e){toast('Saving is blocked here. Use Copy.')}}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();toast(ok?'Copied':'Copy is blocked here')}}
+function importFile(f){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const src=Array.isArray(d.lists)?d.lists:null;if(!src)throw 0;
+ sheet('Replace lists on this device?',`This backup has ${src.length} lists. What's on this phone now will be replaced.`,'','Replace',()=>{
+  S.lists=src.map(L=>({id:String(L.id),date:String(L.date||''),time:String(L.time||''),place:String(L.place||''),state:STATES[L.state]?L.state:'',county:String(L.county||''),notes:String(L.notes||''),lat:typeof L.lat==='number'?L.lat:null,lon:typeof L.lon==='number'?L.lon:null,timer:!!L.timer,durMs:+L.durMs||0,segTs:null,done:true,
+   obs:Object.fromEntries(Object.entries(L.obs||{}).map(([k,o])=>[String(k),{n:Math.max(0,parseInt(o&&o.n)||0),ph:!!(o&&o.ph)}]).filter(([k,o])=>o.n>0))}));
+  S.custom=Array.isArray(d.custom)?d.custom.map(s=>({id:slug(s.c),c:String(s.c),s:String(s.s||''),f:FAMN[s.f]?s.f:'B',r:'M',d:'',sp:false,code:code4(s.c)})):[];
+  if(STATES[d.defState])S.defState=d.defState;S.active=null;ALL=null;save();render();toast('Backup imported')},true)}catch(_){toast('That file is not a Wingmark backup')}};r.readAsText(f)}
+
+/* ---------- Sheet ---------- */
+const dlg=$('#dlg');
+function sheet(t,sub,body,ok,onOk,danger,gpsTarget){dlg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t)}"><h3>${esc(t)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}${body}<div class="acts"><button class="btn" data-x>Cancel</button><button class="btn ${danger?'bad':'fill'}" data-ok>${esc(ok)}</button></div></div>`;dlg.hidden=false;
+ const f=dlg.querySelector('input[type=number]');if(f)setTimeout(()=>{f.focus();f.select()},60);
+ dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-x]'))closeSheet();else if(e.target.closest('[data-ok]')){if(onOk()!==false)closeSheet()}else if(e.target.closest('[data-sgps]')&&gpsTarget)locate(gpsTarget)}}
+function closeSheet(){dlg.hidden=true;dlg.innerHTML=''}
+
+/* ---------- Shell ---------- */
+function nav(){const t=[['new','New List',I.add],['lists','Your Lists',I.list],['index','Index',I.book]];const cur=ui.scr==='settings'||ui.scr==='detail'?'lists':ui.scr;
+ $('#nav').innerHTML=t.map(([k,l,ic])=>`<button data-go="${k}" ${cur===k?'aria-current="page"':''}><span class="pill">${ic}</span>${l}</button>`).join('')}
+function render(){const v=ui.scr;if(v==='run'&&!act())ui.scr='new';
+ const s=ui.scr;$('#app').innerHTML=s==='run'?scrRun():s==='detail'?scrDetail():s==='settings'?scrSettings():s==='lists'?scrLists():s==='index'?scrIndex():scrNew();
+ const tabbed=['new','lists','index'].includes(ui.scr);$('#nav').hidden=!tabbed;document.body.classList.toggle('nonav',!tabbed);document.body.classList.toggle('hascta',ui.scr==='new');nav();
+ if(ui.scr==='new'&&ui.draft.gps==='idle')locate()}
+function go(s){ui.scr=s;render();scrollTo(0,0)}
+
+document.addEventListener('click',e=>{if(e.target.closest('#dlg'))return;const t=e.target.closest('[data-go],[data-chip],[data-sub],[data-act]');if(!t)return;
+ if(t.dataset.go){go(t.dataset.go);return}
+ if(t.dataset.chip){ui[t.dataset.chip]=t.dataset.v;const y=scrollY;render();scrollTo(0,y);return}
+ if(t.dataset.sub){ui.sub=t.dataset.sub;render();return}
+ const a=t.dataset.act,id=t.dataset.id,L=act(),d=ui.draft;
+ if(a==='clr'){d[t.dataset.f]='';const inp=$(t.dataset.f==='date'?'#nDate':'#nTime');if(inp)inp.value=''}
+ else if(a==='gps')locate();
+ else if(a==='tog'){d.timer=!d.timer;t.setAttribute('aria-checked',d.timer)}
+ else if(a==='start')startList();
+ else if(a==='resume')go('run');
+ else if(a==='back')go('lists');
+ else if(a==='finish'){const id2=L.id;finish(L);ui.listId=id2;go('detail')}
+ else if(a==='add'){if(!L)return;const s=byId(id);const n=(L.obs[id]?L.obs[id].n:0)+1;
+  if(ui.q){ui.q='';const i=$('#aq');if(i)i.value='';const o=L.obs[id]||{n:0,ph:false};o.n=n;L.obs[id]=o;save();refreshRun();scrollTo(0,0);toast('Added '+s.c)}else{setN(id,n,t.classList.contains('sr')?id:null);if(n===1)toast('Added '+s.c)}}
+ else if(a==='dec'&&L)setN(id,(L.obs[id]?L.obs[id].n:0)-1);
+ else if(a==='photo'&&L){const o=L.obs[id];if(o){o.ph=!o.ph;save();refreshRun()}}
+ else if(a==='setn'&&L){const s=byId(id);sheet(s.c,'Set the count','<div class="fl" style="margin-top:6px"><label for="sc">Count</label><input id="sc" type="number" inputmode="numeric" min="0" value="'+L.obs[id].n+'"></div>','Save',()=>setN(id,parseInt($('#sc').value)||0))}
+ else if(a==='settings')go('settings');
+ else if(a==='toLists')go('lists');
+ else if(a==='sort'){ui.sort=(ui.sort+1)%SORTS.length;render()}
+ else if(a==='rev'){ui.rev=!ui.rev;render()}
+ else if(a==='openList'){const x=S.lists.find(y=>y.id===id);if(x&&!x.done&&x.id===S.active)go('run');else{ui.listId=id;go('detail')}}
+ else if(a==='stateGo'){ui.sub='checklists';ui.cq=STATES[t.dataset.st]||'';render()}
+ else if(a==='editList')editList(S.lists.find(y=>y.id===ui.listId));
+ else if(a==='reopen'){const x=S.lists.find(y=>y.id===ui.listId);const p=act();if(p&&p!==x)finish(p,true);x.done=false;if(x.timer)x.segTs=Date.now();S.active=x.id;save();ui.q='';go('run')}
+ else if(a==='copyList'){const x=S.lists.find(y=>y.id===ui.listId);copy([title(x),[fmtDate(x.date),fmtTime(x.time),where(x)].filter(Boolean).join(' · '),'',...allSp().filter(s=>x.obs[s.id]&&x.obs[s.id].n>0).map(s=>x.obs[s.id].n+'  '+s.c+(x.obs[s.id].ph?' (photo)':'')),'',nSp(x)+' species'].join('\n'))}
+ else if(a==='delList'){const x=S.lists.find(y=>y.id===ui.listId);sheet('Delete this list?',title(x)+', '+(fmtDate(x.date)||'no date')+'. This cannot be undone.','','Delete',()=>{S.lists=S.lists.filter(y=>y.id!==x.id);if(S.active===x.id)S.active=null;save();go('lists')},true)}
+ else if(a==='spInfo')spInfo(id);
+ else if(a==='csv')giveFile('wingmark-'+today()+'.csv',csv(),'text/csv');
+ else if(a==='copyCsv')copy(csv());
+ else if(a==='json')giveFile('wingmark-backup-'+today()+'.json',backup(),'application/json');
+ else if(a==='copyJson')copy(backup());
+ else if(a==='addSp'){const c=$('#ac').value.trim();if(!c){toast('Add a common name');return}const sid=slug(c);if(byId(sid)){toast('Already in the index');return}S.custom.push({id:sid,c,s:$('#as').value.trim(),f:$('#af').value,r:'M',d:'',sp:false,code:code4(c)});ALL=null;save();render();toast(c+' added')}
+ else if(a==='rmSp'){S.custom=S.custom.filter(s=>s.id!==id);ALL=null;save();render()}
+ else if(a==='wipe')sheet('Erase all data?','Every list and added butterfly on this device will be deleted. Save a backup first if you want one.','','Erase',()=>{S=blank();ALL=null;save();ui.draft=freshDraft();go('new')},true)});
+document.addEventListener('input',e=>{const t=e.target,id=t.id,d=ui.draft;
+ const map={nDate:'date',nTime:'time',nPlace:'place',nState:'state',nCounty:'county',nNotes:'notes'};if(map[id]){d[map[id]]=t.value;return}
+ if(id==='aq'){ui.q=t.value;const r=$('#ares');if(r)r.innerHTML=runRes()}
+ else if(id==='iq'){ui.iq=t.value;$('#ires').innerHTML=idxRes()}
+ else if(id==='cq'){ui.cq=t.value;$('#cres').innerHTML=clRes()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='nState')ui.draft.state=t.value;else if(t.id==='defState'){S.defState=t.value;save();ui.draft.state=t.value;toast('Default state saved')}else if(t.id==='imp'&&t.files[0])importFile(t.files[0])});
+document.addEventListener('keydown',e=>{if(dlg.hidden)return;if(e.key==='Escape')closeSheet();else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();dlg.querySelector('[data-ok]').click()}});
+setInterval(()=>{const el=$('#elapsed'),L=act();if(el&&L)el.textContent=clock(durMs(L))},1000);
+render();
+try{if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
